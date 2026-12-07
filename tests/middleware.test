@@ -93,4 +93,17 @@ test middleware-retry-after {Subsecond and partial-second windows round up and r
     set result
 } -result {1 no-store 1 no-store 2 no-store}
 
+test scoped-consumer {a supplied store command receives its scope and the requested window} -body {
+    set consume [list apply {{tenant key window limit} {
+        lappend ::calls [list $tenant $key $window $limit]
+        expr {$tenant eq "allowed"}
+    }}]
+    set ::calls {}
+    set codes {}
+    foreach tenant {allowed denied} {
+        lappend codes [::tratelimit::middleware::rate_limit {limit 2 window_millis 1200} bucket 5000 response [list {*}$consume $tenant]]
+    }
+    list $codes $::calls [dict get $response statusCode] [dict get $response headers Retry-After]
+} -cleanup {unset -nocomplain ::calls} -result {{0 1} {{allowed bucket 1200 2} {denied bucket 1200 2}} 429 2}
+
 ::tcltest::cleanupTests

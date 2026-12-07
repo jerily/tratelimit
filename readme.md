@@ -59,6 +59,13 @@ Custom shared stores should implement `consume key window_millis limit`, returni
 1 only when the request was recorded. The older `get_requests_made` / `add_request`
 interface remains available for single-interpreter stores, but is not atomic.
 
+For an application-scoped store, pass a command prefix as the fifth argument to
+`::tratelimit::middleware::rate_limit $rule $key $now response $consume`.
+It receives the key, window in milliseconds and request limit. Return true
+when the store consumed one request. A rejected request sets the usual 429
+response and its retry interval.
+
+
 Mount treqmon before tratelimit to record rejected requests too.
 The file-based scripts in `ttrek.json` run tests and the HTTP example with
 `ttrek run -script test` and `ttrek run -script example`. Set `TCLSH` to select

@@ -46,7 +46,7 @@ proc ::tratelimit::middleware::init {config_dict} {
     }
 }
 
-proc ::tratelimit::middleware::rate_limit {config key current_time error_resVar} {
+proc ::tratelimit::middleware::rate_limit {config key current_time error_resVar {consume {}}} {
     variable store
 
     set window_millis [dict get $config window_millis]
@@ -55,7 +55,9 @@ proc ::tratelimit::middleware::rate_limit {config key current_time error_resVar}
     set window_start [expr { $current_time - $window_millis }]
     # Shared stores must decide and record atomically across workers. Retain
     # the original interface for single-interpreter/custom stores.
-    if {[namespace which -command ${store}::consume] ne {}} {
+    if {$consume ne {}} {
+        set allowed [{*}$consume $key $window_millis $limit]
+    } elseif {[namespace which -command ${store}::consume] ne {}} {
         set allowed [${store}::consume $key $window_millis $limit]
     } else {
         set allowed [expr {[${store}::get_requests_made $key $window_start $current_time] < $limit}]
