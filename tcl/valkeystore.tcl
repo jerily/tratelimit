@@ -61,8 +61,12 @@ proc ::tratelimit::valkeystore::shutdown_main {} {}
 # preserve every request, including multiple arrivals in the same millisecond.
 proc ::tratelimit::middleware::valkeystore::consume {key window_millis limit} {
     variable valkey_client
+    return [::tratelimit::valkeystore::consume $valkey_client $key $window_millis $limit]
+}
+
+proc ::tratelimit::valkeystore::consume {client key window_millis limit} {
     set member [binary encode hex [::twebserver::random_bytes 16]]
-    $valkey_client EVAL {
+    {*}$client EVAL {
         local clock = redis.call('TIME')
         local now = tonumber(clock[1]) * 1000 + math.floor(tonumber(clock[2]) / 1000)
         local window = tonumber(ARGV[1])

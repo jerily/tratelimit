@@ -66,6 +66,8 @@ when the store consumed one request. A rejected request sets the usual 429
 response and its retry interval.
 
 
+Use `::tratelimit::valkeystore::consume $client $key $window_millis $limit` with a caller-owned Valkey connection. The operation shares the middleware’s atomic sliding-window implementation.
+
 Mount treqmon before tratelimit to record rejected requests too.
 The file-based scripts in `ttrek.json` run tests and the HTTP example with
 `ttrek run -script test` and `ttrek run -script example`. Set `TCLSH` to select
